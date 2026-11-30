@@ -350,3 +350,14 @@ body::after {
     font-size: 0.875rem;
     color: #be185d;
 }
+
+/* --- Your Story Arc photos: always fit on screen, never cropped --- */
+.story-photo {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 75vh;   /* at most 3/4 of the screen height */
+}
+@media (min-width: 768px) {
+    .story-photo { max-width: 50%; } /* photo and caption side by side */
+}
