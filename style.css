@@ -361,3 +361,34 @@ body::after {
 @media (min-width: 768px) {
     .story-photo { max-width: 50%; } /* photo and caption side by side */
 }
+
+/* Previous / next song buttons beside the disc */
+.music-skip {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: 9999px;
+    background: rgba(26, 10, 15, 0.75);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.music-skip:hover {
+    background: #ec4899;
+    transform: scale(1.1);
+}
+.music-skip:focus-visible {
+    outline: 3px solid #FFB7C5;
+    outline-offset: 2px;
+}
+.music-skip svg {
+    width: 14px;
+    height: 14px;
+}
+/* Only one song: nothing to skip to */
+.music-control.single-song .music-skip {
+    display: none;
+}

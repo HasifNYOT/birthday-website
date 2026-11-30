@@ -432,6 +432,20 @@ document.addEventListener('DOMContentLoaded', function() {
         bgMusic.play().catch(() => {});
     }
 
+    // Previous: restart the song if it's a few seconds in, otherwise go back one song
+    function playPreviousSong() {
+        if (bgMusic.currentTime > 3) {
+            bgMusic.currentTime = 0;
+        } else {
+            loadSong(currentSong - 1);
+        }
+        bgMusic.play().catch(() => {});
+    }
+
+    document.getElementById('music-next').addEventListener('click', playNextSong);
+    document.getElementById('music-prev').addEventListener('click', playPreviousSong);
+    musicControl.classList.toggle('single-song', playlist.length < 2);
+
     // A single song simply repeats; several songs play one after another
     bgMusic.loop = playlist.length === 1;
     bgMusic.addEventListener('ended', playNextSong);
