@@ -196,3 +196,26 @@ body::after {
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+/* Long titles scroll sideways in a loop, like a digital banner */
+.music-title.is-scrolling {
+    text-overflow: clip;
+    /* soft fade on both edges */
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+            mask-image: linear-gradient(to right, transparent, #000 10px, #000 calc(100% - 10px), transparent);
+}
+.marquee-track {
+    display: inline-flex;
+}
+.marquee-text {
+    padding-right: 40px; /* gap between the end of the title and its repeat */
+}
+/* Scroll only while the panel is showing, so it starts from the beginning each time */
+.music-control:hover .is-scrolling .marquee-track,
+.music-control:has(:focus-visible) .is-scrolling .marquee-track {
+    animation: music-marquee var(--marquee-duration, 10s) linear infinite;
+}
+@keyframes music-marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }   /* -50% = exactly one copy of the title */
+}

@@ -233,6 +233,38 @@ document.addEventListener('DOMContentLoaded', function() {
     const musicToggle = document.getElementById('music-toggle');
     const musicStatus = document.getElementById('music-status');
     const musicTitle = document.getElementById('music-title');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let currentTitle = '';
+
+    // Shows the song title; if it is too long to fit, it scrolls in a loop
+    function setTitle(title) {
+        currentTitle = title;
+        musicTitle.classList.remove('is-scrolling');
+        musicTitle.textContent = title;
+        musicTitle.title = title; // full title on long hover, too
+
+        const overflow = musicTitle.scrollWidth > musicTitle.clientWidth + 1;
+        if (!overflow || reduceMotion.matches) return; // short title (or reduced motion): show as-is
+
+        // Two copies side by side: moving left by one copy loops seamlessly
+        const track = document.createElement('span');
+        track.className = 'marquee-track';
+        for (let i = 0; i < 2; i++) {
+            const copy = document.createElement('span');
+            copy.className = 'marquee-text';
+            copy.textContent = title;
+            if (i === 1) copy.setAttribute('aria-hidden', 'true');
+            track.appendChild(copy);
+        }
+        musicTitle.textContent = '';
+        musicTitle.appendChild(track);
+        musicTitle.classList.add('is-scrolling');
+
+        // Same reading speed for every title (~35px per second)
+        const distance = track.scrollWidth / 2;
+        musicTitle.style.setProperty('--marquee-duration', (distance / 35).toFixed(1) + 's');
+    }
+    window.addEventListener('resize', () => { if (currentTitle) setTitle(currentTitle); });
 
     // --- Playlist: plays every song in songs/playlist.js, then starts over ---
     const playlist = (window.PLAYLIST || []).filter(song => song && song.file);
@@ -243,7 +275,7 @@ document.addEventListener('DOMContentLoaded', function() {
         currentSong = (index + playlist.length) % playlist.length;
         const song = playlist[currentSong];
         bgMusic.src = 'songs/' + encodeURIComponent(song.file);
-        musicTitle.textContent = song.title || song.file.replace(/\.[^.]+$/, '');
+        setTitle(song.title || song.file.replace(/\.[^.]+$/, ''));
     }
 
     function playNextSong() {
@@ -263,7 +295,7 @@ document.addEventListener('DOMContentLoaded', function() {
     bgMusic.addEventListener('playing', () => { failedInARow = 0; });
 
     loadSong(0);
-    if (playlist.length === 0) musicTitle.textContent = 'No songs in songs/playlist.js';
+    if (playlist.length === 0) setTitle('No songs in songs/playlist.js');
 
     function updateMusicControl() {
         const paused = bgMusic.paused;
