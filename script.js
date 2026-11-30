@@ -228,11 +228,39 @@ document.addEventListener('DOMContentLoaded', function() {
         animateIntro();
     }
 
+    // --- Music Control (pause / resume) ---
+    const musicControl = document.getElementById('music-control');
+    const musicToggle = document.getElementById('music-toggle');
+    const musicStatus = document.getElementById('music-status');
+    document.getElementById('music-title').textContent = bgMusic.dataset.title || 'Background music';
+
+    function updateMusicControl() {
+        const paused = bgMusic.paused;
+        musicControl.classList.toggle('is-paused', paused);
+        musicStatus.textContent = paused ? '❚❚ Paused' : '♪ Now playing';
+        musicToggle.setAttribute('aria-label', paused ? 'Play music' : 'Pause music');
+    }
+
+    musicToggle.addEventListener('click', () => {
+        if (bgMusic.paused) {
+            bgMusic.play().catch(() => {});
+        } else {
+            bgMusic.pause();
+        }
+    });
+    // Keep the icon in sync with the real audio state
+    bgMusic.addEventListener('play', updateMusicControl);
+    bgMusic.addEventListener('pause', updateMusicControl);
+    updateMusicControl();
+
     // When button is clicked
     enterBtn.addEventListener('click', () => {
         // Start music
         bgMusic.volume = 1.0;
-        bgMusic.play();
+        bgMusic.play().catch(() => {});
+
+        // Show the music control button
+        musicControl.classList.remove('is-hidden');
         
         // Unlock scroll
         document.body.style.overflow = 'visible';
