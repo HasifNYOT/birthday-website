@@ -155,8 +155,7 @@ body::after {
         conic-gradient(from 20deg,
             transparent 0deg, rgba(255, 255, 255, 0.22) 25deg, transparent 55deg,
             transparent 180deg, rgba(255, 255, 255, 0.14) 205deg, transparent 235deg),
-        /* pink center label with a small white dot to show the turning */
-        radial-gradient(circle at 50% 34%, #fff 0 1.5px, transparent 2px),
+        /* pink center label */
         radial-gradient(circle, #ec4899 0 40%, #be185d 40% 42%, transparent 42%),
         /* grooves */
         repeating-radial-gradient(circle, #151515 0 1.5px, #262626 1.5px 3px);
