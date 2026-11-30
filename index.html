@@ -52,10 +52,8 @@
 <canvas id="sakura-canvas"></canvas>
 
 <!-- Audio Player (hidden) -->
-<!-- TODO: Change data-title to the name of your song -->
-<audio id="bg-music" loop data-title="Your Song Title - Artist">
-  <source src="music.mp3" type="audio/mp3">
-</audio>
+<!-- Songs come from songs/playlist.js: add your songs and their titles there -->
+<audio id="bg-music" preload="auto"></audio>
 
 <!-- Music Control (shown after the intro screen) -->
 <div id="music-control" class="music-control is-hidden">
@@ -288,6 +286,9 @@
 
  <!-- your existing head content -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+<!-- List of songs to play (edit songs/playlist.js to add more) -->
+<script src="songs/playlist.js"></script>
 
 <!-- Link to your new external JavaScript file -->
 <script src="script.js"></script>

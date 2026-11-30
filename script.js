@@ -232,7 +232,38 @@ document.addEventListener('DOMContentLoaded', function() {
     const musicControl = document.getElementById('music-control');
     const musicToggle = document.getElementById('music-toggle');
     const musicStatus = document.getElementById('music-status');
-    document.getElementById('music-title').textContent = bgMusic.dataset.title || 'Background music';
+    const musicTitle = document.getElementById('music-title');
+
+    // --- Playlist: plays every song in songs/playlist.js, then starts over ---
+    const playlist = (window.PLAYLIST || []).filter(song => song && song.file);
+    let currentSong = 0;
+
+    function loadSong(index) {
+        if (playlist.length === 0) return;
+        currentSong = (index + playlist.length) % playlist.length;
+        const song = playlist[currentSong];
+        bgMusic.src = 'songs/' + encodeURIComponent(song.file);
+        musicTitle.textContent = song.title || song.file.replace(/\.[^.]+$/, '');
+    }
+
+    function playNextSong() {
+        loadSong(currentSong + 1);
+        bgMusic.play().catch(() => {});
+    }
+
+    // A single song simply repeats; several songs play one after another
+    bgMusic.loop = playlist.length === 1;
+    bgMusic.addEventListener('ended', playNextSong);
+    // If a song file is missing or broken, skip to the next one
+    let failedInARow = 0;
+    bgMusic.addEventListener('error', () => {
+        failedInARow++;
+        if (failedInARow < playlist.length) playNextSong();
+    });
+    bgMusic.addEventListener('playing', () => { failedInARow = 0; });
+
+    loadSong(0);
+    if (playlist.length === 0) musicTitle.textContent = 'No songs in songs/playlist.js';
 
     function updateMusicControl() {
         const paused = bgMusic.paused;
