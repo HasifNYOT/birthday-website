@@ -123,43 +123,68 @@ body::after {
     pointer-events: none;
 }
 #music-toggle {
-    width: 52px;
-    height: 52px;
+    position: relative;
+    width: 56px;
+    height: 56px;
+    padding: 0;
     border: none;
     border-radius: 9999px;
-    background: #ec4899; /* pink-500, same as the intro button */
+    background: transparent;
     color: #fff;
     display: grid;
     place-items: center;
-    box-shadow: 0 6px 18px rgba(236, 72, 153, 0.45);
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 #music-toggle:hover {
-    background: #f472b6; /* pink-400 */
     transform: scale(1.08);
+    box-shadow: 0 8px 24px rgba(236, 72, 153, 0.5);
 }
 #music-toggle:focus-visible {
     outline: 3px solid #FFB7C5;
     outline-offset: 3px;
 }
+
+/* --- Vinyl record --- */
+.music-disc {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        /* light reflection: makes the spin visible */
+        conic-gradient(from 20deg,
+            transparent 0deg, rgba(255, 255, 255, 0.22) 25deg, transparent 55deg,
+            transparent 180deg, rgba(255, 255, 255, 0.14) 205deg, transparent 235deg),
+        /* pink center label with a small white dot to show the turning */
+        radial-gradient(circle at 50% 34%, #fff 0 1.5px, transparent 2px),
+        radial-gradient(circle, #ec4899 0 40%, #be185d 40% 42%, transparent 42%),
+        /* grooves */
+        repeating-radial-gradient(circle, #151515 0 1.5px, #262626 1.5px 3px);
+    border: 2px solid #0b0b0b;
+    animation: music-spin 4s linear infinite;
+}
+/* Paused: the record stops where it is */
+.music-control.is-paused .music-disc {
+    animation-play-state: paused;
+}
+@keyframes music-spin {
+    to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .music-disc { animation: none; }
+}
+
+/* Play / pause icon sits on the label and does not spin */
 #music-toggle svg {
-    width: 22px;
-    height: 22px;
+    position: relative;
+    width: 14px;
+    height: 14px;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
 }
 /* Swap icons depending on state */
 .music-control .icon-play { display: none; }
-.music-control.is-paused .icon-play { display: block; }
+.music-control.is-paused .icon-play { display: block; margin-left: 2px; }
 .music-control.is-paused .icon-pause { display: none; }
-
-/* Soft pulsing ring while the song is playing */
-.music-control:not(.is-paused) #music-toggle {
-    animation: music-pulse 2s ease-out infinite;
-}
-@keyframes music-pulse {
-    0%   { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.55); }
-    70%  { box-shadow: 0 0 0 14px rgba(236, 72, 153, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
-}
 
 /* Song title tooltip, shown on hover / keyboard focus */
 .music-tooltip {
