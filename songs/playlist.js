@@ -7,8 +7,8 @@
 //  You can change titles and reorder lines; the update keeps them.
 // ============================================================
 window.PLAYLIST = [
-  { file: 'John Michael Howell, JVKE, ZVC - A Thousand Years (Lyrics).mp3', title: 'A Thousand Years - John Michael Howell, JVKE, ZVC' },
   { file: 'Elements - John Michael Howell & ZVC (Lyrics).mp3', title: 'Elements - John Michael Howell & ZVC' },
   { file: 'Stephen Sanchez - The Pool (Lyrics).mp3', title: 'The Pool - Stephen Sanchez' },
   { file: 'Harry Styles - Coming Up Roses (Lyrics).mp3', title: 'Harry Styles - Coming Up Roses' },
+  { file: 'pryvt - blue salvia (lyrics).mp3', title: 'pryvt - blue salvia' },
 ];
