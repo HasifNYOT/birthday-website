@@ -3,6 +3,51 @@ document.addEventListener('DOMContentLoaded', function() {
     // Lock scroll on start
     document.body.style.overflow = 'hidden';
 
+    // --- Birthday Lock ---
+    // The surprise stays locked until this moment (her phone's own time).
+    // Months count from 0, so 11 = December: 1 December 2026, 12:00 am.
+    const BIRTHDAY_UNLOCK = new Date(2026, 11, 1, 0, 0, 0);
+    // Add ?preview to the address (e.g. index.html?preview) to skip the lock while testing.
+    const skipLock = new URLSearchParams(window.location.search).has('preview');
+
+    const lockScreen = document.getElementById('lock-screen');
+    const introContent = document.getElementById('intro-content');
+    const lockParts = {
+        days: document.getElementById('lock-days'),
+        hours: document.getElementById('lock-hours'),
+        minutes: document.getElementById('lock-minutes'),
+        seconds: document.getElementById('lock-seconds'),
+    };
+    let lockTimer = null;
+
+    function unlockSurprise(animate) {
+        clearInterval(lockTimer);
+        lockScreen.classList.add('hidden');
+        introContent.classList.remove('hidden');
+        if (animate) introContent.classList.add('just-unlocked');
+    }
+
+    function updateLock() {
+        const msLeft = BIRTHDAY_UNLOCK.getTime() - Date.now();
+        if (msLeft <= 0) {
+            unlockSurprise(true); // it's midnight: open up right away, no refresh needed
+            return;
+        }
+        const totalSeconds = Math.floor(msLeft / 1000);
+        const pad = n => String(n).padStart(2, '0');
+        lockParts.days.textContent = pad(Math.floor(totalSeconds / 86400));
+        lockParts.hours.textContent = pad(Math.floor(totalSeconds / 3600) % 24);
+        lockParts.minutes.textContent = pad(Math.floor(totalSeconds / 60) % 60);
+        lockParts.seconds.textContent = pad(totalSeconds % 60);
+    }
+
+    if (!skipLock && Date.now() < BIRTHDAY_UNLOCK.getTime()) {
+        introContent.classList.add('hidden');
+        lockScreen.classList.remove('hidden');
+        updateLock();
+        lockTimer = setInterval(updateLock, 1000);
+    }
+
     // --- Live Age Counter ---
     const birthDate = new Date('2006-12-01T00:00:00');
     const countdownElement = document.getElementById('countdown');

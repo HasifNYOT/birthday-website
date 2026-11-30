@@ -447,3 +447,101 @@ body::after {
 .petal-toggle:focus-visible .petal-label {
     max-width: 120px;
 }
+
+/* --- Birthday lock (intro screen, before her birthday) --- */
+.lock-screen {
+    max-width: 640px;
+    animation: lock-fade-in 0.8s ease;
+}
+.lock-heart {
+    font-size: 44px;
+    line-height: 1;
+    margin-bottom: 12px;
+    display: inline-block;
+    animation: lock-heartbeat 1.6s ease-in-out infinite;
+}
+.lock-message {
+    color: #fbcfe8; /* pink-200 */
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    opacity: 0.9;
+}
+.lock-countdown {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 28px;
+}
+.lock-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 72px;
+    padding: 14px 8px 10px;
+    border: 1px solid rgba(255, 183, 197, 0.35);
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgba(236, 72, 153, 0.22), rgba(255, 183, 197, 0.06));
+    box-shadow: 0 8px 24px rgba(236, 72, 153, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.lock-number {
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 32px;
+    line-height: 1.1;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 18px rgba(236, 72, 153, 0.6);
+}
+.lock-label {
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #f9a8d4; /* pink-300 */
+}
+.lock-button {
+    padding: 12px 28px;
+    border: 2px dashed rgba(255, 183, 197, 0.55);
+    border-radius: 9999px;
+    background: rgba(236, 72, 153, 0.15);
+    color: #fbcfe8;
+    font-family: 'Mochiy Pop One', sans-serif;
+    font-size: 1rem;
+    cursor: not-allowed !important;
+}
+.lock-note {
+    margin-top: 18px;
+    font-size: 0.8rem;
+    color: #f9a8d4;
+    opacity: 0.8;
+    font-style: italic;
+}
+@media (max-width: 480px) {
+    .lock-countdown { gap: 8px; }
+    .lock-unit { min-width: 62px; padding: 10px 6px 8px; }
+    .lock-number { font-size: 24px; }
+    .lock-label { font-size: 9px; }
+}
+
+/* The moment it unlocks: the normal intro pops in */
+.just-unlocked {
+    animation: lock-unlocked 0.9s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes lock-heartbeat {
+    0%, 40%, 100% { transform: scale(1); }
+    20%           { transform: scale(1.18); }
+    30%           { transform: scale(1.05); }
+}
+@keyframes lock-fade-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes lock-unlocked {
+    from { opacity: 0; transform: scale(0.8); }
+    to   { opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .lock-heart, .lock-screen, .just-unlocked { animation: none; }
+}
