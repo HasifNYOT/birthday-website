@@ -38,11 +38,160 @@ document.addEventListener('DOMContentLoaded', function() {
         once: true,
     });
 
-    // --- Initialize LightGallery ---
-    lightGallery(document.getElementById('lightgallery'), {
+    // --- Y.V.A. Collection: photos the visitor adds, saved in localStorage ---
+    const gallery = document.getElementById('lightgallery');
+    const addTile = document.getElementById('yva-add');
+    const photoInput = document.getElementById('yva-input');
+    const galleryMessage = document.getElementById('yva-message');
+    const PHOTOS_KEY = 'yva-photos';
+    const MAX_PHOTO_SIZE = 1280; // longest side in pixels, keeps photos small enough for localStorage
+
+    // Only the photo links open in the lightbox, not the "Add photos" tile
+    const lightbox = lightGallery(gallery, {
+        selector: '.gallery-item',
         speed: 500,
         download: false
     });
+
+    function loadPhotos() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(PHOTOS_KEY));
+            return Array.isArray(saved) ? saved : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function savePhotos(list) {
+        try {
+            localStorage.setItem(PHOTOS_KEY, JSON.stringify(list));
+            return true;
+        } catch (e) {
+            return false; // storage full or blocked (e.g. private window)
+        }
+    }
+
+    let photos = loadPhotos();
+
+    function showGalleryMessage(text) {
+        galleryMessage.textContent = text;
+    }
+
+    function renderPhotos() {
+        gallery.querySelectorAll('.yva-item').forEach(item => item.remove());
+        photos.forEach((photo, index) => {
+            const item = document.createElement('div');
+            item.className = 'yva-item';
+
+            const link = document.createElement('a');
+            link.className = 'gallery-item';
+            link.href = photo.src;
+
+            const img = document.createElement('img');
+            img.src = photo.src;
+            img.alt = photo.name || 'Memory ' + (index + 1);
+            link.appendChild(img);
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'yva-remove';
+            remove.setAttribute('aria-label', 'Remove photo');
+            remove.title = 'Remove photo';
+            remove.textContent = '×';
+            remove.addEventListener('click', () => {
+                if (!confirm('Remove this photo?')) return;
+                photos = photos.filter(p => p.id !== photo.id);
+                savePhotos(photos);
+                renderPhotos();
+                showGalleryMessage('');
+            });
+
+            item.append(link, remove);
+            gallery.insertBefore(item, addTile);
+        });
+        lightbox.refresh();
+    }
+
+    // Shrinks a photo and turns it into text (a data URL) that localStorage can hold
+    function resizePhoto(file) {
+        return new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                const scale = Math.min(1, MAX_PHOTO_SIZE / Math.max(img.width, img.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.width * scale);
+                canvas.height = Math.round(img.height * scale);
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff'; // white behind transparent PNGs
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                resolve(canvas.toDataURL('image/jpeg', 0.8));
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(url);
+                reject(new Error('Not a readable image'));
+            };
+            img.src = url;
+        });
+    }
+
+    async function addPhotos(files) {
+        const images = Array.from(files).filter(f => f.type.startsWith('image/'));
+        if (images.length === 0) return;
+
+        let added = 0, failed = 0, full = false;
+        showGalleryMessage('Adding photos…');
+        for (const file of images) {
+            let src;
+            try {
+                src = await resizePhoto(file);
+            } catch (e) {
+                failed++;
+                continue;
+            }
+            const photo = {
+                id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+                name: file.name.replace(/\.[^.]+$/, ''),
+                src
+            };
+            photos.push(photo);
+            if (!savePhotos(photos)) {
+                photos.pop(); // didn't fit: undo
+                full = true;
+                break;
+            }
+            added++;
+        }
+        renderPhotos();
+
+        const notes = [];
+        if (added) notes.push(`Added ${added} photo${added > 1 ? 's' : ''}.`);
+        if (failed) notes.push(`${failed} file${failed > 1 ? 's' : ''} couldn't be read.`);
+        if (full) notes.push('Storage is full: remove some photos to add more.');
+        showGalleryMessage(notes.join(' '));
+    }
+
+    photoInput.addEventListener('change', () => {
+        addPhotos(photoInput.files);
+        photoInput.value = ''; // allow picking the same file again
+    });
+
+    // Drag and drop photos onto the "Add photos" tile
+    ['dragenter', 'dragover'].forEach(type => addTile.addEventListener(type, e => {
+        e.preventDefault();
+        addTile.classList.add('is-dragging');
+    }));
+    ['dragleave', 'drop'].forEach(type => addTile.addEventListener(type, () => {
+        addTile.classList.remove('is-dragging');
+    }));
+    addTile.addEventListener('drop', e => {
+        e.preventDefault();
+        addPhotos(e.dataTransfer.files);
+    });
+
+    renderPhotos();
 
     // --- Hall of Fame Scroller ---
     const scroller = document.getElementById('hall-of-fame-scroller');
