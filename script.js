@@ -239,6 +239,20 @@ document.addEventListener('DOMContentLoaded', function() {
         let petals = [];
         const numPetals = 10;
 
+        // Petal style: 'rose' (red), 'tulip' (colorful gradients) or 'off'
+        const PETAL_MODES = ['rose', 'tulip', 'off'];
+        let petalMode = 'rose';
+        try {
+            const saved = localStorage.getItem('petal-mode');
+            if (PETAL_MODES.includes(saved)) petalMode = saved;
+        } catch (e) { /* storage blocked: use the default */ }
+
+        // Tulip colors: [deep, light] pairs blended across each petal (pink only)
+        const TULIP_COLORS = [
+            ['#ff4d8d', '#ffc2d9'], // pink
+        ];
+        const randomTulip = () => TULIP_COLORS[Math.floor(Math.random() * TULIP_COLORS.length)];
+
         function resizeCanvas() {
             canvas.width = window.innerWidth;
             canvas.height = window.innerHeight;
@@ -256,6 +270,7 @@ document.addEventListener('DOMContentLoaded', function() {
             this.xSpeed = 1.5 + Math.random() * 2;
             this.ySpeed = 1 + Math.random() * 1;
             this.flipSpeed = Math.random() * 0.03;
+            this.tulip = randomTulip();
         }
 
         Petal.prototype.draw = function() {
@@ -265,6 +280,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 this.xSpeed = 1.5 + Math.random() * 2;
                 this.ySpeed = 1 + Math.random() * 1;
                 this.flip = Math.random();
+                this.tulip = randomTulip();
             }
             ctx.globalAlpha = this.opacity;
             ctx.beginPath();
@@ -272,7 +288,14 @@ document.addEventListener('DOMContentLoaded', function() {
             ctx.bezierCurveTo(this.x + this.w / 2, this.y - this.h / 2, this.x + this.w, this.y, this.x + this.w / 2, this.y + this.h / 2);
             ctx.bezierCurveTo(this.x, this.y + this.h, this.x - this.w / 2, this.y, this.x, this.y);
             ctx.closePath();
-            ctx.fillStyle = '#C0003C';
+            if (petalMode === 'tulip') {
+                const g = ctx.createLinearGradient(this.x - this.w / 2, this.y - this.h / 2, this.x + this.w, this.y + this.h);
+                g.addColorStop(0, this.tulip[0]);
+                g.addColorStop(1, this.tulip[1]);
+                ctx.fillStyle = g;
+            } else {
+                ctx.fillStyle = '#C0003C';
+            }
             ctx.fill();
         }
 
@@ -292,14 +315,39 @@ document.addEventListener('DOMContentLoaded', function() {
 
         function animate() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-            petals.forEach(petal => {
-                petal.update();
-            });
+            if (petalMode !== 'off') {
+                petals.forEach(petal => {
+                    petal.update();
+                });
+            }
             requestAnimationFrame(animate);
         }
 
         createPetals();
         animate();
+
+        // --- Petal button: roses -> tulips -> off -> roses ---
+        const petalButton = document.getElementById('petal-toggle');
+        const PETAL_LABELS = {
+            rose:  { icon: '🌹', text: 'Rose petals' },
+            tulip: { icon: '🌷', text: 'Tulip petals' },
+            off:   { icon: '🌹', text: 'Petals off' },
+        };
+
+        function updatePetalButton() {
+            const label = PETAL_LABELS[petalMode];
+            petalButton.querySelector('.petal-icon').textContent = label.icon;
+            petalButton.querySelector('.petal-label').textContent = label.text;
+            petalButton.classList.toggle('is-off', petalMode === 'off');
+            petalButton.setAttribute('aria-label', label.text + ' (click to change)');
+        }
+
+        petalButton.addEventListener('click', () => {
+            petalMode = PETAL_MODES[(PETAL_MODES.indexOf(petalMode) + 1) % PETAL_MODES.length];
+            try { localStorage.setItem('petal-mode', petalMode); } catch (e) { /* not saved */ }
+            updatePetalButton();
+        });
+        updatePetalButton();
     }
 
 
@@ -487,6 +535,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Show the music control button
         musicControl.classList.remove('is-hidden');
+        document.getElementById('petal-toggle').classList.remove('is-hidden');
         
         // Unlock scroll
         document.body.style.overflow = 'visible';
